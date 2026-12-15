@@ -88,7 +88,9 @@ export default async function handler(req, res) {
 
   let html;
   try {
-    html = await readStatic(req, '/index.html');
+    // The bare app shell. index.html carries the home page's own copy, which
+    // isn't this article's.
+    html = await readStatic(req, '/_shell');
   } catch {
     await send(502, '<!doctype html><title>TroyStack</title><p>TroyStack is unavailable.</p>');
     return;

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain JS Vercel function
 import handler from '../../api/signal-html.js';
 
+const HOME = '<html><head><title>TroyStack</title></head><body><div id="root"><h1>Your gold and silver, valued live, with Troy on call</h1></div></body></html>';
 const SHELL = '<html><head><title>TroyStack</title><meta name="description" content="home" /><link rel="canonical" href="https://troystack.com/" /><meta property="og:url" content="x" /><meta property="og:title" content="x" /><meta property="og:description" content="x" /><meta property="og:image" content="x" /><meta property="og:type" content="website" /><meta name="twitter:title" content="x" /><meta name="twitter:description" content="x" /><meta name="twitter:image" content="x" /></head><body></body></html>';
 
 type Upstream = (url: string) => Promise<Response> | Response;
@@ -9,7 +10,7 @@ type Upstream = (url: string) => Promise<Response> | Response;
 function run(slug: string, upstream: Upstream) {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     if (url.startsWith('https://troystack.com/')) {
-      return new Response(url.endsWith('/404.html') ? '<title>Page not found</title>' : SHELL, { status: 200 });
+      return new Response(url.endsWith('/404.html') ? '<title>Page not found</title>' : url.endsWith('/_shell') ? SHELL : HOME, { status: 200 });
     }
     return upstream(url);
   }));
@@ -41,6 +42,14 @@ describe('signal-html', () => {
     expect(res.body).toContain('<title>Gold, higher | TroyStack</title>');
     expect(res.body).toContain('<meta name="description" content="Central banks keep buying gold every single month" />');
     expect(res.body).toContain('<link rel="canonical" href="https://troystack.com/signal/gold-2026-10-20" />');
+  });
+
+  it("builds on the bare shell, not the home page's copy in index.html", async () => {
+    const res = await run('gold-2026-10-20', () => json({ article: { slug: 'gold-2026-10-20', title: 'Gold', troy_commentary: 'Body.' } }));
+    expect(res.statusCode).toBe(200);
+    expect(res.body).not.toContain('valued live, with Troy on call');
+    const down = await run('gold-2026-10-21', () => json({ error: 'boom' }, 500));
+    expect(down.body).not.toContain('valued live, with Troy on call');
   });
 
   it('keeps a news item out of the index and lets a recap in', async () => {

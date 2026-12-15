@@ -236,6 +236,11 @@ for (const [route, meta] of Object.entries(pages)) {
   count += 1;
 }
 
+// The bare app shell, for the signed-in routes vercel.json rewrites here and
+// for api/signal-html. index.html now carries the home page's copy, which
+// shouldn't show under /settings or a new article's address.
+writeFileSync(path.join(dist, '_shell.html'), template);
+
 // Unknown paths. Vercel serves this file with HTTP 404 when nothing else matches.
 // The app script is still here, so the same not-found screen renders.
 let notFound = template;

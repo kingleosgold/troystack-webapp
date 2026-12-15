@@ -4,7 +4,7 @@
 // nothing that goes stale between deploys except dated Signal items, so it
 // never shows a price. Live prices, the stack and the chat come with the app.
 import { Link } from 'react-router-dom';
-import { WEB_PLANS } from '../lib/checkout';
+import { goldPagePlans } from '../lib/checkout';
 import { GOLD } from '../lib/appStore';
 import { Card, LinkButton, SectionHeader } from '../ui/primitives';
 import { HomeIntro, ToolsSection } from './homeParts';
@@ -16,10 +16,11 @@ export type HomeStaticData = { take: HomeStaticTake | null; headlines: HomeStati
 const ASKS = ['What moved gold and silver today?', 'What is the gold to silver ratio telling us right now?', "What is pre-1965 junk silver worth at today's spot?"];
 
 export default function HomeStatic({ take, headlines }: HomeStaticData) {
-  const plans = WEB_PLANS.map((p) => `${p.price} ${p.per}`);
+  const plans = goldPagePlans().map((p) => `${p.price} ${p.per}`);
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 sm:pt-8">
-      <HomeIntro />
+      {/* Holds the line the app fills with the greeting, so nothing moves when it mounts. */}
+      <HomeIntro above={<div className="text-[13px] text-fg-3" aria-hidden="true">&nbsp;</div>} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
@@ -41,7 +42,7 @@ export default function HomeStatic({ take, headlines }: HomeStaticData) {
           <ul className="mt-3 flex flex-wrap gap-2">
             {ASKS.map((q) => (
               <li key={q}>
-                <Link to={`/troy?q=${encodeURIComponent(q)}`} className="inline-block rounded-full border border-line px-3 py-1.5 text-[12px] font-medium text-fg-2 hover:border-gold hover:text-gold">
+                <Link to={`/troy?q=${encodeURIComponent(q)}`} rel="nofollow" className="inline-block rounded-full border border-line px-3 py-1.5 text-[12px] font-medium text-fg-2 hover:border-gold hover:text-gold">
                   {q}
                 </Link>
               </li>
