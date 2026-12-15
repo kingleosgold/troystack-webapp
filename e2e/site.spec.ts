@@ -1325,6 +1325,25 @@ test.describe('the policies without JavaScript', () => {
   }
 });
 
+test.describe('the home page without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('carries its heading, the tools and every plan in the HTML and fits the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Your gold and silver, valued live, with Troy on call' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Add your first coin' })).toHaveAttribute('href', '/stack?add=1');
+    await expect(page.getByRole('link', { name: /Melt value/ })).toHaveAttribute('href', '/tools/melt');
+    await expect(page.getByText('Plans are $39.99 a year, $4.99 a month, $99.99 once.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'See Gold' })).toHaveAttribute('href', '/gold');
+    const text = await page.locator('body').innerText();
+    expect(text).not.toContain('\u2014');
+    // No price is written into the page, since it would be stale by the next deploy.
+    expect(text).not.toMatch(/\$\d{2},?\d{3}/);
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(390);
+  });
+});
+
 // Serves matching pages with the given robots tag in place of any the build
 // wrote, so a page never carries two.
 async function serveRobotsTag(page: Page, match: (u: URL) => boolean, content: string) {

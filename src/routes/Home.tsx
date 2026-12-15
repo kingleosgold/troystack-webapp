@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Bell, Calculator, Camera, Coins, Headphones, LineChart, Scale, Smartphone, TrendingUp, Warehouse } from 'lucide-react';
+import { ArrowRight, Bell, Camera, Headphones, Smartphone } from 'lucide-react';
 import { useLatestDigest, usePodcast, useSignalFeed, useSparklines, useSpotMap } from '../hooks/queries';
 import { useHoldings } from '../hooks/useHoldings';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -21,6 +21,7 @@ import { InstallPath } from '../ui/AppStore';
 import { NewTabNote } from '../ui/NewTabNote';
 import { Card, ErrorNote, Img, LinkButton, SectionHeader, Skeleton } from '../ui/primitives';
 import { SpotNotice } from '../ui/SpotNotice';
+import { HomeIntro, ToolsSection } from './homeParts';
 
 const ASK_CHIPS = [
   { label: 'What moved metals today?', q: 'What moved gold and silver today?' },
@@ -288,15 +289,6 @@ function PodcastCard() {
   );
 }
 
-const TOOLS = [
-  { to: '/tools/melt', title: 'Melt value', body: 'What any coin or bar is worth at spot', icon: <Coins size={18} /> },
-  { to: '/tools/junk-silver', title: 'Junk silver', body: 'Pre-1965 dimes, quarters and halves', icon: <Scale size={18} /> },
-  { to: '/tools/what-if', title: 'What if', body: 'Your stack at the prices you pick', icon: <TrendingUp size={18} /> },
-  { to: '/tools/stacking-history', title: 'Stacking history', body: 'Monthly buying, back to the 1970s', icon: <LineChart size={18} /> },
-  { to: '/tools/ratio', title: 'Gold/silver ratio', body: 'Where it sits against history', icon: <Calculator size={18} /> },
-  { to: '/vault', title: 'Vault Watch', body: 'COMEX registered and eligible metal', icon: <Warehouse size={18} /> },
-];
-
 function GetAppSection() {
   const { isGold, loading: planLoading } = useSubscription();
   // Only monthly and yearly carry the free week, so Lifetime alone doesn't count.
@@ -353,18 +345,13 @@ export default function Home() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 sm:pt-8">
-      <header className="mb-6">
-        <div className="text-[13px] text-fg-3">
-          {greeting()} · {formatLocalDate()}
-        </div>
-        <h1 className="mt-1 text-[28px] sm:text-[34px] font-semibold tracking-tight text-fg leading-tight">Your gold and silver, valued live, with Troy on call</h1>
-        <p className="mt-1.5 text-[15px] text-fg-2 max-w-2xl">Track every coin and bar at today's spot, and ask Troy what moved the market. Free, no account needed to start.</p>
-        <p className="mt-1.5 text-[14px] text-fg-3">Troy reads the market every day.</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <LinkButton to="/stack?add=1">Add your first coin</LinkButton>
-          <LinkButton to="/troy" variant="secondary">Ask Troy</LinkButton>
-        </div>
-      </header>
+      <HomeIntro
+        above={
+          <div className="text-[13px] text-fg-3">
+            {greeting()} · {formatLocalDate()}
+          </div>
+        }
+      />
 
       {!spot.live && !spot.isLoading && !spot.refreshing ? (
         <ErrorNote onRetry={() => spot.refetch()}>
@@ -405,21 +392,7 @@ export default function Home() {
         <PodcastCard />
       </div>
 
-      <section className="mt-8" aria-labelledby="tools-heading">
-        <div className="flex items-end justify-between mb-3">
-          <h2 id="tools-heading" className="text-[15px] font-semibold text-fg">Tools</h2>
-          <Link to="/tools" className="text-[13px] font-semibold text-gold hover:text-gold-2">All tools</Link>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {TOOLS.map((t) => (
-            <Link key={t.to} to={t.to} className="group rounded-2xl border border-line bg-surface p-4 hover:border-line-strong hover:bg-surface-2 transition-colors">
-              <span className="text-gold" aria-hidden="true">{t.icon}</span>
-              <div className="mt-2 text-[14px] font-semibold text-fg group-hover:text-gold transition-colors">{t.title}</div>
-              <div className="text-[12px] text-fg-3 mt-0.5">{t.body}</div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <ToolsSection />
 
       <section className="mt-8">
         <GetAppSection />

@@ -7,6 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isRecap, plainDashes, usableOneLiner } from '../api/_lib/signal-text.js';
+import { homeData, plainExcerpt } from './home-data.mjs';
 import { coinBody, coinLd, junkBody, junkLd, ounces, sitemapRow, usableSnapshot } from './coin-html.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -88,13 +89,6 @@ function articleLd(article, title, description) {
   };
 }
 
-function plainExcerpt(text, max = 160) {
-  const plain = String(text || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/\s+/g, ' ').trim();
-  if (plain.length <= max) return plain;
-  const cut = plain.slice(0, max);
-  const lastSpace = cut.lastIndexOf(' ');
-  return `${cut.slice(0, lastSpace > max * 0.6 ? lastSpace : max).replace(/[,;:.\s]+$/, '')}…`;
-}
 
 /** Spot at build time for the coin pages' opening line. Offline builds leave the number out. */
 async function loadSpot() {
@@ -161,7 +155,11 @@ function coinsIndexBody() {
 }
 
 const pages = { ...seo, '/prices': seo['/prices/gold'] };
-const bodies = { '/coins': coinsIndexBody() };
+const bodies = {
+  '/coins': coinsIndexBody(),
+  // The home page's copy sits in #root, so the no-script note only has to say what's missing, styled like the page.
+  '/': '<p class="mx-auto max-w-6xl px-4 sm:px-6 pt-4 text-[13px] text-fg-3">Live prices, your stack and Troy\'s chat need JavaScript.</p>',
+};
 const structured = { '/': SOFTWARE, '/app': SOFTWARE };
 const extras = {};
 // The date each page last changed, for the sitemap. Pages without one leave it out.
@@ -183,7 +181,7 @@ modified['/tools/junk-silver'] = junkPage.modified;
 // The policies' full text, rendered from the app's own components by the
 // SSR build that runs before this script, so the HTML carries the policy
 // itself and not an empty app shell.
-const { legalRoutes, renderLegal } = await import(pathToFileURL(path.join(root, 'dist-ssr/legalSsr.js')).href);
+const { legalRoutes, renderLegal, renderHome } = await import(pathToFileURL(path.join(root, 'dist-ssr/legalSsr.js')).href);
 for (const route of legalRoutes) {
   if (!pages[route]) throw new Error(`prerender: seo.json has no entry for ${route}`);
   extras[route] = { rootBody: renderLegal(route) };
@@ -205,6 +203,11 @@ for (const article of signalArticles) {
   const published = String(article.published_at || article.created_at || '').slice(0, 10);
   if (/^\d{4}-\d{2}-\d{2}$/.test(published)) modified[route] = published;
 }
+
+// The home page carries Troy's latest take and the newest headlines, dated,
+// so a reader without JavaScript sees what the app shows. No prices: they'd
+// be stale by the next deploy.
+extras['/'] = { rootBody: renderHome(homeData(signalArticles)) };
 
 // Older recaps get a sitemap row without a prerendered file. Their pages
 // come from api/signal-html like any article's.
