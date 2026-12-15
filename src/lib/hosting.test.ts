@@ -109,4 +109,16 @@ describe('Vercel routing', () => {
       expect(sources).toContain(path);
     }
   });
+
+  // index.html carries the home page's own copy, so the app routes get the
+  // bare shell the build writes beside it, kept out of search.
+  it('sends the app routes to the bare shell, never to the home page', () => {
+    const rules: { source: string; destination: string }[] = vercel.rewrites ?? [];
+    expect(rules.filter((rule) => rule.destination === '/')).toEqual([]);
+    for (const path of ['/settings', '/auth', '/reset-password', '/developers/keys', '/troy/c/:conversationId']) {
+      expect(rules.find((rule) => rule.source === path)?.destination).toBe('/_shell');
+    }
+    const header = (vercel.headers ?? []).find((item: { source: string }) => item.source === '/_shell');
+    expect(header?.headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex' });
+  });
 });

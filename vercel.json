@@ -217,23 +217,23 @@
   "rewrites": [
     {
       "source": "/troy/c/:conversationId",
-      "destination": "/"
+      "destination": "/_shell"
     },
     {
       "source": "/settings",
-      "destination": "/"
+      "destination": "/_shell"
     },
     {
       "source": "/auth",
-      "destination": "/"
+      "destination": "/_shell"
     },
     {
       "source": "/reset-password",
-      "destination": "/"
+      "destination": "/_shell"
     },
     {
       "source": "/developers/keys",
-      "destination": "/"
+      "destination": "/_shell"
     },
     {
       "source": "/signal/:slug",
@@ -260,6 +260,15 @@
         {
           "key": "Content-Type",
           "value": "application/json"
+        }
+      ]
+    },
+    {
+      "source": "/_shell",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
         }
       ]
     },
