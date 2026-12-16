@@ -263,6 +263,9 @@ export default function Stack() {
   // Bumped when an account's first holding lands, so the free week card reads
   // its stored state again.
   const [offerTick, setOfferTick] = useState(0);
+  // Only a stack that read back empty counts, never one still loading or one
+  // whose read failed, since either shows no holdings for an account that has some.
+  const stackReadEmpty = () => !loading && !error && !reading && holdings.length === 0;
   const afterSave = (owner: string | null, wasEmpty: boolean) => {
     if (owner && wasEmpty && stillSignedInAs(owner) && markFirstHolding(owner)) setOfferTick((n) => n + 1);
   };
@@ -615,7 +618,7 @@ export default function Stack() {
             if (editing) await update(editing, form);
             else {
               const owner = isGuest ? null : (user?.id ?? null);
-              const wasEmpty = holdings.length === 0;
+              const wasEmpty = stackReadEmpty();
               await add(form);
               afterSave(owner, wasEmpty);
             }
@@ -630,7 +633,7 @@ export default function Stack() {
           onClose={() => setImportRows(null)}
           onConfirm={async (rows, batchId) => {
             const forms = rows.map(rowToForm).filter((f): f is HoldingFormData => f !== null);
-            const wasEmpty = holdings.length === 0;
+            const wasEmpty = stackReadEmpty();
             await addMany(forms, batchId);
             if (forms.length > 0) afterSave(importRows.owner, wasEmpty);
           }}

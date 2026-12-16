@@ -12,7 +12,7 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `e2e/screens/${test.info().project.name}-${name}.png`, fullPage: true });
 }
 
-const CARD = 'Your stack is live. Try Gold free for 7 days.';
+const CARD = 'Your stack is live. See what Gold adds to it.';
 
 async function addFirstCoin(page: Page) {
   await page.goto('/stack?add=1&coin=american-gold-eagle');
@@ -30,7 +30,7 @@ test.describe('free week after the first holding', () => {
     const card = page.getByRole('region', { name: 'Gold free week' });
     await expect(card.getByText(CARD)).toBeVisible();
     await shot(page, 'stack-first-holding-offer');
-    await card.getByRole('button', { name: 'Start my free week' }).click();
+    await card.getByRole('button', { name: 'Try Gold' }).click();
     const sheet = page.getByRole('dialog');
     await expect(sheet.getByText(/Gold adds its value history day by day/)).toBeVisible();
     await shot(page, 'stack-first-holding-sheet');
@@ -64,6 +64,14 @@ test.describe('free week after the first holding', () => {
     await mockBackends(page, { holdings: SAMPLE_HOLDINGS });
     await signIn(page);
     await addFirstCoin(page);
+    await expect(page.getByText(CARD)).toBeHidden();
+  });
+
+  test('an add before the stack has read back is not taken as the first', async ({ page }) => {
+    await mockBackends(page, { holdings: SAMPLE_HOLDINGS, failHoldingsRead: true });
+    await signIn(page);
+    await addFirstCoin(page);
+    await expect(page.getByText('American Gold Eagle (1 oz)')).toBeVisible();
     await expect(page.getByText(CARD)).toBeHidden();
   });
 
