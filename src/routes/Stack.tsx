@@ -264,8 +264,9 @@ export default function Stack() {
   // its stored state again.
   const [offerTick, setOfferTick] = useState(0);
   // Only a stack that read back empty counts, never one still loading or one
-  // whose read failed, since either shows no holdings for an account that has some.
-  const stackReadEmpty = () => !loading && !error && !reading && holdings.length === 0;
+  // whose read failed or fell back to this browser's copy, since any of them can
+  // show no holdings for an account that has some.
+  const stackReadEmpty = () => !loading && !error && !reading && !offlineSince && holdings.length === 0;
   const afterSave = (owner: string | null, wasEmpty: boolean) => {
     if (owner && wasEmpty && stillSignedInAs(owner) && markFirstHolding(owner)) setOfferTick((n) => n + 1);
   };
