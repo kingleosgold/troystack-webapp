@@ -23,6 +23,7 @@ export const CAMPAIGNS = [
   'webapp-prices',
   'webapp-alerts',
   'webapp-stack',
+  'webapp-first-holding',
   'webapp-tools',
   'webapp-coins',
   'webapp-vault',

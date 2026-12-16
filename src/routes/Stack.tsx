@@ -25,6 +25,8 @@ import { HoldingEditor } from '../ui/HoldingEditor';
 import type { HoldingStart } from '../ui/HoldingEditor';
 import { ImportSheet, type ImportRow } from '../ui/ImportSheet';
 import { GoldLock } from '../ui/GoldLock';
+import { FirstHoldingOffer } from '../ui/FirstHoldingOffer';
+import { markFirstHolding } from '../lib/firstHoldingOffer';
 import { AppStoreButton } from '../ui/AppStore';
 import { Button, Card, EmptyState, ErrorNote, PageHeader, Segmented, Skeleton } from '../ui/primitives';
 import { SpotNotice } from '../ui/SpotNotice';
@@ -258,6 +260,12 @@ export default function Stack() {
   const [moving, setMoving] = useState(false);
   const [moveError, setMoveError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Bumped when an account's first holding lands, so the free week card reads
+  // its stored state again.
+  const [offerTick, setOfferTick] = useState(0);
+  const afterSave = (owner: string | null, wasEmpty: boolean) => {
+    if (owner && wasEmpty && stillSignedInAs(owner) && markFirstHolding(owner)) setOfferTick((n) => n + 1);
+  };
 
   // A holding open in the editor, rows waiting to be added and notes about
   // them all belong to the account they came from. When another account
@@ -450,6 +458,7 @@ export default function Stack() {
         </Card>
       ) : (
         <>
+          {!isGuest && user && <FirstHoldingOffer key={`${user.id}:${offerTick}`} userId={user.id} />}
           <div className="grid gap-4 lg:grid-cols-3">
             <Card className="p-5 sm:p-6 lg:col-span-2">
               <div className="text-[13px] text-fg-3">Total value</div>
@@ -604,7 +613,12 @@ export default function Stack() {
           }}
           onSave={async (form) => {
             if (editing) await update(editing, form);
-            else await add(form);
+            else {
+              const owner = isGuest ? null : (user?.id ?? null);
+              const wasEmpty = holdings.length === 0;
+              await add(form);
+              afterSave(owner, wasEmpty);
+            }
           }}
           onDelete={editing ? () => remove(editing.id) : undefined}
         />
@@ -616,7 +630,9 @@ export default function Stack() {
           onClose={() => setImportRows(null)}
           onConfirm={async (rows, batchId) => {
             const forms = rows.map(rowToForm).filter((f): f is HoldingFormData => f !== null);
+            const wasEmpty = holdings.length === 0;
             await addMany(forms, batchId);
+            if (forms.length > 0) afterSave(importRows.owner, wasEmpty);
           }}
         />
       )}
