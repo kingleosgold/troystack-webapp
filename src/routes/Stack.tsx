@@ -26,7 +26,7 @@ import type { HoldingStart } from '../ui/HoldingEditor';
 import { ImportSheet, type ImportRow } from '../ui/ImportSheet';
 import { GoldLock } from '../ui/GoldLock';
 import { FirstHoldingOffer } from '../ui/FirstHoldingOffer';
-import { markFirstHolding } from '../lib/firstHoldingOffer';
+import { markFirstHolding, markHadHoldings } from '../lib/firstHoldingOffer';
 import { AppStoreButton } from '../ui/AppStore';
 import { Button, Card, EmptyState, ErrorNote, PageHeader, Segmented, Skeleton } from '../ui/primitives';
 import { SpotNotice } from '../ui/SpotNotice';
@@ -267,9 +267,19 @@ export default function Stack() {
   // whose read failed or fell back to this browser's copy, since any of them can
   // show no holdings for an account that has some.
   const stackReadEmpty = () => !loading && !error && !reading && !offlineSince && holdings.length === 0;
+  // Set while a save onto an empty stack is on its way, so the check below
+  // doesn't take that first holding for one the account already had.
+  const savingFirst = useRef(false);
   const afterSave = (owner: string | null, wasEmpty: boolean) => {
+    savingFirst.current = false;
     if (owner && wasEmpty && stillSignedInAs(owner) && markFirstHolding(owner)) setOfferTick((n) => n + 1);
   };
+  // An account whose stack reads back with holdings isn't new to it, so
+  // emptying it later and adding again doesn't bring the offer.
+  const stackReadFull = !isGuest && !loading && !error && !reading && !offlineSince && holdings.length > 0;
+  useEffect(() => {
+    if (stackReadFull && user && !savingFirst.current) markHadHoldings(user.id);
+  }, [stackReadFull, user]);
 
   // A holding open in the editor, rows waiting to be added and notes about
   // them all belong to the account they came from. When another account
@@ -620,7 +630,13 @@ export default function Stack() {
             else {
               const owner = isGuest ? null : (user?.id ?? null);
               const wasEmpty = stackReadEmpty();
-              await add(form);
+              savingFirst.current = wasEmpty;
+              try {
+                await add(form);
+              } catch (e) {
+                savingFirst.current = false;
+                throw e;
+              }
               afterSave(owner, wasEmpty);
             }
           }}
@@ -634,9 +650,15 @@ export default function Stack() {
           onClose={() => setImportRows(null)}
           onConfirm={async (rows, batchId) => {
             const forms = rows.map(rowToForm).filter((f): f is HoldingFormData => f !== null);
-            const wasEmpty = stackReadEmpty();
-            await addMany(forms, batchId);
-            if (forms.length > 0) afterSave(importRows.owner, wasEmpty);
+            const wasEmpty = stackReadEmpty() && forms.length > 0;
+            savingFirst.current = wasEmpty;
+            try {
+              await addMany(forms, batchId);
+            } catch (e) {
+              savingFirst.current = false;
+              throw e;
+            }
+            afterSave(importRows.owner, wasEmpty);
           }}
         />
       )}

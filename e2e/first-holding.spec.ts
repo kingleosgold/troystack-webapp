@@ -67,6 +67,20 @@ test.describe('free week after the first holding', () => {
     await expect(page.getByText(CARD)).toBeHidden();
   });
 
+  test('emptying a stack that had holdings and adding again never brings it', async ({ page }) => {
+    await mockBackends(page, { holdings: [SAMPLE_HOLDINGS[1]], liveRows: true });
+    await signIn(page);
+    await page.goto('/stack');
+    await page.getByText('Gold Maple Leaf').click();
+    const editor = page.getByRole('dialog');
+    await editor.getByRole('button', { name: 'Delete', exact: true }).click();
+    await editor.getByRole('button', { name: 'Delete it' }).click();
+    await expect(page.getByText('Nothing in your stack yet')).toBeVisible();
+    await addFirstCoin(page);
+    await expect(page.getByText('American Gold Eagle (1 oz)')).toBeVisible();
+    await expect(page.getByText(CARD)).toBeHidden();
+  });
+
   test('an add before the stack has read back is not taken as the first', async ({ page }) => {
     await mockBackends(page, { holdings: SAMPLE_HOLDINGS, failHoldingsRead: true });
     await signIn(page);

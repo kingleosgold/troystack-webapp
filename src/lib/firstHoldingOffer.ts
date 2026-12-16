@@ -51,6 +51,16 @@ export function markFirstHolding(userId: string, store: Storage | undefined = br
   return write(userId, 'pending', store);
 }
 
+/**
+ * Called when the account's stack reads back with holdings in it. An account
+ * that already had holdings is never new to its stack, so a later empty
+ * stack, say after deleting the last holding, doesn't count as a first one.
+ * A pending offer is left alone.
+ */
+export function markHadHoldings(userId: string, store: Storage | undefined = browserStore()): void {
+  if (read(userId, store) === null) void write(userId, 'done', store);
+}
+
 /** Whether the card is waiting for this account. */
 export function firstHoldingOfferPending(userId: string, store: Storage | undefined = browserStore()): boolean {
   return read(userId, store) === 'pending';

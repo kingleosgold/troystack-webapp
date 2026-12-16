@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closeFirstHoldingOffer, firstHoldingOfferPending, markFirstHolding } from './firstHoldingOffer';
+import { closeFirstHoldingOffer, firstHoldingOfferPending, markFirstHolding, markHadHoldings } from './firstHoldingOffer';
 
 function memoryStore(): Storage {
   const m = new Map<string, string>();
@@ -44,6 +44,16 @@ describe('first holding offer', () => {
     closeFirstHoldingOffer('u1', s);
     expect(markFirstHolding('u1', s)).toBe(false);
     expect(firstHoldingOfferPending('u1', s)).toBe(false);
+  });
+
+  it('never comes for an account seen with holdings, and leaves a pending one alone', () => {
+    const s = memoryStore();
+    markHadHoldings('u1', s);
+    expect(markFirstHolding('u1', s)).toBe(false);
+    expect(firstHoldingOfferPending('u1', s)).toBe(false);
+    markFirstHolding('u2', s);
+    markHadHoldings('u2', s);
+    expect(firstHoldingOfferPending('u2', s)).toBe(true);
   });
 
   it('keeps each account apart', () => {
