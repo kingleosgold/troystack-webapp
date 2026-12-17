@@ -7,6 +7,8 @@ import { changeTone, money, signedMoney, signedPercent } from '../lib/format';
 import { cx } from '../lib/cx';
 import { sparklineShape } from '../lib/sparkline';
 import { Skeleton } from './primitives';
+import { priceSourceLine } from '../lib/priceSource';
+import type { SpotMap } from '../hooks/queries';
 
 /**
  * A small line with a soft fill, drawn in SVG so it costs nothing to render.
@@ -112,4 +114,14 @@ export function MarketStatus({ closed, className }: { closed: boolean; className
       {closed ? 'Markets closed' : 'Markets open'}
     </span>
   );
+}
+
+/**
+ * Where the live prices on screen came from and when they were read, in one
+ * small line. Nothing while prices aren't live, since a notice says so then.
+ */
+export function PriceSource({ spot, className }: { spot: SpotMap; className?: string }) {
+  if (!spot.live || !spot.data) return null;
+  const line = priceSourceLine(spot.data);
+  return line ? <p className={cx('text-[12px] text-fg-3', className)}>{line}</p> : null;
 }

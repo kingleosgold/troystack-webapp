@@ -14,7 +14,7 @@ import { Markdown } from '../lib/markdown';
 import { GOLD, PODCAST_APPLE_URL } from '../lib/appStore';
 import { webCheckoutReady } from '../lib/checkout';
 import { cx } from '../lib/cx';
-import { MetalTile } from '../ui/Market';
+import { MetalTile, PriceSource } from '../ui/Market';
 import { ArticleCard, ArticleRowSkeleton } from '../ui/Signal';
 import { EpisodePlayer, EpisodeMeta } from '../ui/Podcast';
 import { InstallPath } from '../ui/AppStore';
@@ -372,6 +372,7 @@ export default function Home() {
               to={`/prices/${m}`}
             />
           ))}
+          <PriceSource spot={spot} className="col-span-2 lg:col-span-4 -mt-1" />
         </div>
       )}
 

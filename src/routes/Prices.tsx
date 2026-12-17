@@ -6,12 +6,12 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import SEO from '../lib/seo.json';
 import { isMetal, METALS, METAL_LABEL, METAL_SYMBOL, METAL_VAR } from '../lib/metals';
 import { money, signedMoney, signedPercent } from '../lib/format';
-import { formatTimeET, whenET } from '../lib/text';
+import { whenET } from '../lib/text';
 import type { HistoryRange } from '../lib/marketApi';
 import type { Metal } from '../types/holding';
 import { cx } from '../lib/cx';
 import { PURITIES, WEIGHTS, perGram } from '../lib/purity';
-import { ChangeBadge, MarketStatus } from '../ui/Market';
+import { ChangeBadge, MarketStatus, PriceSource } from '../ui/Market';
 import { AppStoreButton } from '../ui/AppStore';
 import { Card, ErrorNote, Segmented, Skeleton } from '../ui/primitives';
 import type { ChartPoint } from '../ui/PriceChart';
@@ -134,7 +134,7 @@ export default function Prices() {
             </>
           )}
           <MarketStatus closed={spot.marketsClosed} />
-          {spot.live && spot.data && <span className="text-[12px] text-fg-3">Updated {formatTimeET(spot.data.timestamp)}</span>}
+          <PriceSource spot={spot} />
         </div>
       </header>
 
