@@ -30,6 +30,7 @@ import { markFirstHolding, markHadHoldings } from '../lib/firstHoldingOffer';
 import { AppStoreButton } from '../ui/AppStore';
 import { Button, Card, EmptyState, ErrorNote, PageHeader, Segmented, Skeleton } from '../ui/primitives';
 import { SpotNotice } from '../ui/SpotNotice';
+import { PriceSource } from '../ui/Market';
 import type { ChartPoint } from '../ui/PriceChart';
 
 const PriceChart = lazy(() => import('../ui/PriceChart'));
@@ -516,6 +517,7 @@ export default function Stack() {
                   <dd className="text-[16px] font-semibold text-fg tnum">{holdings.length}</dd>
                 </div>
               </dl>
+              {valuesReady && <PriceSource spot={spot} className="mt-4" />}
             </Card>
             <Card className="p-5">
               <h2 className="text-[15px] font-semibold text-fg">By metal</h2>

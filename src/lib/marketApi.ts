@@ -13,10 +13,13 @@ export interface Spot {
   changeAmt: MetalMap<number>;
   marketsClosed: boolean;
   timestamp: string;
+  /** Where the feed read these prices, as the API names it, such as yahoo_finance */
+  source?: string;
 }
 
 interface RawPrices {
   timestamp?: string;
+  source?: string;
   marketsClosed?: boolean;
   prices?: Partial<Record<Metal, { price?: number; change_pct?: number }>>;
   change?: Partial<Record<Metal, { amount?: number; percent?: number; prevClose?: number }>>;
@@ -46,6 +49,7 @@ export async function fetchSpot(signal?: AbortSignal): Promise<Spot> {
     changeAmt,
     marketsClosed: Boolean(raw.marketsClosed),
     timestamp: raw.timestamp || new Date().toISOString(),
+    source: typeof raw.source === 'string' ? raw.source : undefined,
   };
 }
 
