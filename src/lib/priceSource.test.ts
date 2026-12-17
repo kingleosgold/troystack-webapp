@@ -4,28 +4,43 @@ import { priceSourceLine } from './priceSource';
 const now = new Date('2026-12-17T15:00:00Z');
 
 describe('the price source line', () => {
-  it('names Yahoo Finance futures and the time in ET', () => {
+  it('names Yahoo Finance futures and the time the feed answered, in ET', () => {
+    expect(
+      priceSourceLine({ source: 'yahoo_finance', timestamp: '2026-12-17T11:45:00Z', quotedAt: '2026-12-17T11:41:00Z' }, now),
+    ).toBe('Front-month futures via Yahoo Finance. Updated 6:41 AM ET.');
+  });
+
+  it('names MetalpriceAPI as spot', () => {
+    expect(priceSourceLine({ source: 'metalpriceapi', timestamp: '2026-12-17T11:41:00Z', quotedAt: '2026-12-17T11:41:00Z' }, now)).toBe(
+      'Spot via MetalpriceAPI. Updated 6:41 AM ET.',
+    );
+  });
+
+  it('falls back to the timestamp when the API sends no quote time', () => {
     expect(priceSourceLine({ source: 'yahoo_finance', timestamp: '2026-12-17T11:41:00Z' }, now)).toBe(
       'Front-month futures via Yahoo Finance. Updated 6:41 AM ET.',
     );
   });
 
-  it('names MetalpriceAPI as spot', () => {
-    expect(priceSourceLine({ source: 'metalpriceapi', timestamp: '2026-12-17T11:41:00Z' }, now)).toBe(
-      'Spot via MetalpriceAPI. Updated 6:41 AM ET.',
-    );
-  });
-
   it("calls a weekend's price Friday's close with its date", () => {
-    expect(priceSourceLine({ source: 'yahoo_finance (friday-close)', timestamp: '2026-12-11T21:59:00Z' }, now)).toBe(
-      "Friday's close, front-month futures via Yahoo Finance. Read Dec 11, 4:59 PM ET.",
-    );
+    expect(
+      priceSourceLine({ source: 'yahoo_finance (friday-close)', timestamp: '2026-12-12T15:00:00Z', quotedAt: '2026-12-11T21:59:00Z' }, now),
+    ).toBe("Friday's close, front-month futures via Yahoo Finance. Read Dec 11, 4:59 PM ET.");
   });
 
-  it('gives only the time for a held or unknown price', () => {
-    for (const source of ['cached-fallback', 'static-fallback', 'unknown', undefined]) {
-      expect(priceSourceLine({ source, timestamp: '2026-12-17T11:41:00Z' }, now)).toBe('Updated 6:41 AM ET.');
-    }
+  it('says when a held price was last read, not when the API last tried, and names no feed', () => {
+    expect(
+      priceSourceLine({ source: 'cached-fallback', timestamp: '2026-12-17T16:41:00Z', quotedAt: '2026-12-17T14:00:00Z' }, new Date('2026-12-17T16:45:00Z')),
+    ).toBe('Last read 9:00 AM ET.');
+    expect(
+      priceSourceLine({ source: 'cached-fallback (friday-close)', timestamp: '2026-12-12T15:00:00Z', quotedAt: '2026-12-10T20:00:00Z' }, now),
+    ).toBe('Last read Dec 10, 3:00 PM ET.');
+  });
+
+  it('gives no line for built-in prices or prices never quoted', () => {
+    expect(priceSourceLine({ source: 'static-fallback', timestamp: '2026-12-17T11:41:00Z', quotedAt: null }, now)).toBe('');
+    expect(priceSourceLine({ source: 'static-fallback (friday-close)', timestamp: '2026-12-17T11:41:00Z' }, now)).toBe('');
+    expect(priceSourceLine({ source: 'yahoo_finance', timestamp: '2026-12-17T11:41:00Z', quotedAt: null }, now)).toBe('');
   });
 
   it('says nothing for a time it cannot read', () => {

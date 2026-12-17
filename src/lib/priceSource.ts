@@ -3,28 +3,29 @@ import { whenET } from './text';
 /**
  * The feeds the API reads prices from, by the name it gives them. Yahoo
  * Finance's quotes are the front-month COMEX and NYMEX futures contracts, so
- * the line says so rather than calling them spot. A feed not named here, the
- * last price held when every feed missed or the built-in fallback, gets no
- * name, only its time.
+ * the line says so rather than calling them spot.
  */
 const FEEDS: Record<string, string> = {
-  yahoo_finance: 'front-month futures via Yahoo Finance',
-  metalpriceapi: 'spot via MetalpriceAPI',
+  yahoo_finance: 'Front-month futures via Yahoo Finance',
+  metalpriceapi: 'Spot via MetalpriceAPI',
 };
 
 /**
- * One plain line saying where the prices on screen came from and when they
- * were read, such as "Front-month futures via Yahoo Finance. Updated 6:41 AM ET."
- * A weekend's Friday close says it's the last close.
+ * One plain line saying where the prices on screen came from and when the
+ * feed last answered with them, such as "Front-month futures via Yahoo
+ * Finance. Updated 6:41 AM ET." The time is the feed's own, `quotedAt`, since
+ * the API's `timestamp` moves on every try, failed ones included. A price held
+ * after every feed missed says when it was last read and names no feed. The
+ * built-in prices, never read from a feed, get no line at all.
  */
-export function priceSourceLine(spot: { source?: string; timestamp: string }, now = new Date()): string {
+export function priceSourceLine(spot: { source?: string; timestamp: string; quotedAt?: string | null }, now = new Date()): string {
   const raw = (spot.source ?? '').trim();
   const fridayClose = /\(friday-close\)\s*$/.test(raw);
-  const feed = FEEDS[raw.replace(/\s*\(friday-close\)\s*$/, '')];
-  const when = whenET(spot.timestamp, now);
-  const parts: string[] = [];
-  if (feed) parts.push(`${fridayClose ? "Friday's close, " : ''}${feed}.`.replace(/^./, (c) => c.toUpperCase()));
-  else if (fridayClose) parts.push("Friday's close.");
-  if (when) parts.push(`${fridayClose ? 'Read' : 'Updated'} ${when}.`);
-  return parts.join(' ');
+  const base = raw.replace(/\s*\(friday-close\)\s*$/, '');
+  if (base === 'static-fallback' || spot.quotedAt === null) return '';
+  const when = whenET(spot.quotedAt ?? spot.timestamp, now);
+  const feed = FEEDS[base];
+  if (!feed) return when ? `Last read ${when}.` : '';
+  const lead = fridayClose ? `Friday's close, ${feed.charAt(0).toLowerCase()}${feed.slice(1)}.` : `${feed}.`;
+  return when ? `${lead} ${fridayClose ? 'Read' : 'Updated'} ${when}.` : lead;
 }
