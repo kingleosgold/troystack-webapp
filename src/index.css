@@ -260,19 +260,20 @@ input[type="number"] {
 }
 
 /* ── Printable stack report ──────────────────────────────────────
-   My Stack mounts .print-report straight under <body>. It's hidden on
-   screen, and when printing it's the only thing shown, in black on white
-   whatever the theme. */
+   My Stack mounts .print-report straight under <body> only while
+   printing. While it's there it's the only thing printed, in black on
+   white whatever the theme. Any other print, or a browser without :has,
+   prints the page as it is. */
 .print-report {
   display: none;
 }
 
 @media print {
-  body > *:not(.print-report) {
+  body:has(> .print-report) > *:not(.print-report) {
     display: none !important;
   }
-  html,
-  body {
+  html:has(> body > .print-report),
+  body:has(> .print-report) {
     background: #fff !important;
   }
   .print-report {

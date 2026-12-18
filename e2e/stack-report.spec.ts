@@ -62,3 +62,15 @@ test('the report waits until the stack has holdings', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Print or save a PDF report' })).toHaveCount(0);
   await expect(page.locator('.print-report')).toHaveCount(0);
 });
+
+test('printing any page without a report prints the page itself, never a blank sheet', async ({ page }) => {
+  await signIn(page);
+  await mockBackends(page, { holdings: [], liveRows: true });
+  await page.goto('/stack');
+  await expect(page.getByText('Nothing in your stack yet')).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('#root')).toBeVisible();
+  await page.goto('/prices/gold');
+  await expect(page.locator('#root')).toBeVisible();
+});
