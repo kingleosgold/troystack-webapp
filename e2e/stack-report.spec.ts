@@ -30,19 +30,28 @@ test('printing My Stack shows only the stack report, with every holding on it', 
   await page.goto('/stack');
   const report = page.locator('.print-report');
   await expect(page.getByRole('button', { name: 'Print or save a PDF report' })).toBeVisible();
-  // Hidden on screen.
-  await expect(report).toBeHidden();
+  // Not on the page until printing starts.
+  await expect(report).toHaveCount(0);
+  const title = await page.title();
 
   await page.emulateMedia({ media: 'print' });
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page).toHaveTitle(/^TroyStack stack report \d{4}-\d{2}-\d{2}$/);
   await expect(report).toBeVisible();
   await expect(page.locator('#root')).toBeHidden();
   await expect(report.getByRole('heading', { name: 'Stack report' })).toBeVisible();
   await expect(report).toContainText('American Gold Eagle');
   await expect(report).toContainText('Silver Maple Leaf');
   await expect(report).toContainText('Not financial advice.');
+  await expect(report).toContainText(/Prepared [A-Z][a-z]+ \d{1,2}, 20\d\d, /);
   const text = (await report.textContent()) ?? '';
   expect(text).not.toContain('\u2014');
   expect(text).not.toContain('NaN');
+
+  // After printing the report goes and the title comes back.
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(report).toHaveCount(0);
+  await expect(page).toHaveTitle(title);
 });
 
 test('the report waits until the stack has holdings', async ({ page }) => {

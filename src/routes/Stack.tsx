@@ -626,7 +626,7 @@ export default function Stack() {
         <AppStoreButton campaign="webapp-stack" label="Get the app" />
       </Card>
 
-      {reportReady && <StackReport holdings={holdings} totals={totals} spot={spot} metals={metalsHeld} />}
+      {reportReady && <StackReport holdings={holdings} totals={totals} spot={spot} metals={metalsHeld} savedCopyAt={isGuest ? null : offlineSince} />}
 
       {editorOpen && (
         <HoldingEditor

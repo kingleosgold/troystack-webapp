@@ -1,7 +1,7 @@
 import type { Holding, Metal } from '../types/holding';
 import { METALS } from './metals';
 import { lineCostBasis, lineOz, lineValue, type SpotMap } from './stackMath';
-import { todayET } from './text';
+import { formatDate, formatTimeET, todayET } from './text';
 
 /** One holding as the printed report lists it. */
 export interface ReportRow {
@@ -49,4 +49,9 @@ export function reportRows(holdings: Holding[], spot: SpotMap): ReportRow[] {
 /** The page title while printing, which most browsers use as the PDF's file name. */
 export function reportTitle(now = new Date()): string {
   return `TroyStack stack report ${todayET(now)}`;
+}
+
+/** "Prepared December 18, 2026, 8:42 AM ET", with the full date so a paper copy keeps it. */
+export function preparedLine(now = new Date()): string {
+  return `Prepared ${formatDate(now)}, ${formatTimeET(now)}`;
 }

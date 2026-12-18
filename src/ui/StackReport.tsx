@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
 import type { Holding, Metal } from '../types/holding';
 import type { StackTotals } from '../lib/stackMath';
 import { METAL_LABEL } from '../lib/metals';
 import { money, oz as fmtOz, signedMoney, signedPercent, num } from '../lib/format';
 import { formatDate, whenET } from '../lib/text';
-import { reportRows, reportTitle } from '../lib/stackReport';
+import { preparedLine, reportRows, reportTitle } from '../lib/stackReport';
 import { priceSourceLine } from '../lib/priceSource';
 import type { SpotMap } from '../hooks/queries';
 
@@ -14,36 +14,43 @@ function shortDate(ymd: string): string {
 }
 
 /**
- * A plain, printable copy of the stack. It's hidden on screen and is the only
- * thing on the page when printing, so the browser's "Save as PDF" makes a
+ * A plain, printable copy of the stack. It's only built while printing, and
+ * it's then the only thing on the page, so the browser's "Save as PDF" makes a
  * clean report. My Stack mounts it only once every metal held has a live
  * price, so no line is valued at zero.
  */
-export function StackReport({ holdings, totals, spot, metals }: { holdings: Holding[]; totals: StackTotals; spot: SpotMap; metals: Metal[] }) {
-  // Most browsers name the saved PDF after the page title, so it carries the
-  // date while printing and goes back after.
+export function StackReport({ holdings, totals, spot, metals, savedCopyAt }: { holdings: Holding[]; totals: StackTotals; spot: SpotMap; metals: Metal[]; savedCopyAt?: string | number | null }) {
+  // The report is built only while printing, so the page never carries a
+  // second hidden copy of the stack. It renders synchronously in beforeprint,
+  // before the browser lays out the printed page. Most browsers name the saved
+  // PDF after the page title, so it carries the date while printing and goes
+  // back after.
+  const [printing, setPrinting] = useState(false);
   useEffect(() => {
     let saved: string | null = null;
     const before = () => {
-      saved = document.title;
+      if (saved === null) saved = document.title;
       document.title = reportTitle();
+      flushSync(() => setPrinting(true));
     };
     const after = () => {
       if (saved !== null) document.title = saved;
       saved = null;
+      setPrinting(false);
     };
     window.addEventListener('beforeprint', before);
     window.addEventListener('afterprint', after);
     return () => {
-      after();
+      if (saved !== null) document.title = saved;
       window.removeEventListener('beforeprint', before);
       window.removeEventListener('afterprint', after);
     };
   }, []);
 
+  if (!printing) return null;
+
   const rows = reportRows(holdings, spot.prices);
   const source = spot.data ? priceSourceLine(spot.data) : '';
-  const prepared = whenET(new Date());
 
   return createPortal(
     <div className="print-report">
@@ -52,7 +59,7 @@ export function StackReport({ holdings, totals, spot, metals }: { holdings: Hold
           <div className="pr-brand">TroyStack</div>
           <h1>Stack report</h1>
         </div>
-        <div className="pr-meta">Prepared {prepared}</div>
+        <div className="pr-meta">{preparedLine()}</div>
       </header>
 
       <section className="pr-summary">
@@ -67,7 +74,7 @@ export function StackReport({ holdings, totals, spot, metals }: { holdings: Hold
         <div>
           <div className="pr-label">Gain</div>
           <div className="pr-num">
-            {signedMoney(totals.gain)} ({signedPercent(totals.gainPct)})
+            {totals.cost > 0 ? `${signedMoney(totals.gain)} (${signedPercent(totals.gainPct)})` : 'Not recorded'}
           </div>
         </div>
         <div>
@@ -139,6 +146,7 @@ export function StackReport({ holdings, totals, spot, metals }: { holdings: Hold
       </table>
 
       <footer className="pr-foot">
+        {savedCopyAt && <p>Your account couldn't be reached, so these holdings are the copy saved in this browser as of {whenET(savedCopyAt)}, with any changes made since.</p>}
         <p>Values are at spot, before any dealer's buy price or premium. {source}</p>
         <p>Made with TroyStack at troystack.com. Not financial advice.</p>
       </footer>

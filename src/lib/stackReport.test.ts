@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reportRows, reportTitle } from './stackReport';
+import { preparedLine, reportRows, reportTitle } from './stackReport';
 import type { Holding } from '../types/holding';
 
 function holding(over: Partial<Holding>): Holding {
@@ -53,5 +53,9 @@ describe('printed stack report', () => {
 
   it('dates the file name in New York time', () => {
     expect(reportTitle(new Date('2026-12-18T03:00:00Z'))).toBe('TroyStack stack report 2026-12-17');
+  });
+
+  it('prints the full date and time in New York, so a paper copy keeps the day', () => {
+    expect(preparedLine(new Date('2026-12-18T03:30:00Z'))).toBe('Prepared December 17, 2026, 10:30 PM ET');
   });
 });
