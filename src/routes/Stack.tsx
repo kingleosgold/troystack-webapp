@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Download, FileSpreadsheet, Plus } from 'lucide-react';
+import { Download, FileSpreadsheet, Plus, Printer } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
 import { useHoldings } from '../hooks/useHoldings';
@@ -31,6 +31,7 @@ import { AppStoreButton } from '../ui/AppStore';
 import { Button, Card, EmptyState, ErrorNote, PageHeader, Segmented, Skeleton } from '../ui/primitives';
 import { SpotNotice } from '../ui/SpotNotice';
 import { PriceSource } from '../ui/Market';
+import { StackReport } from '../ui/StackReport';
 import type { ChartPoint } from '../ui/PriceChart';
 
 const PriceChart = lazy(() => import('../ui/PriceChart'));
@@ -360,6 +361,10 @@ export default function Stack() {
     }
   };
 
+  // The printed report waits, like the totals, until every metal held has a
+  // live price, so no line prints at zero.
+  const reportReady = !loading && holdings.length > 0 && valuesReady;
+
   const exportCsv = () => downloadText(`troystack-stack-${new Date().toISOString().slice(0, 10)}.csv`, holdingsToCSV(holdings), 'text/csv');
 
   const gainTone = totals.gain > 0 ? 'text-up' : totals.gain < 0 ? 'text-down' : 'text-fg-3';
@@ -380,8 +385,13 @@ export default function Stack() {
               <FileSpreadsheet size={16} aria-hidden="true" /> Import
             </Button>
             {holdings.length > 0 && (
-              <Button variant="ghost" onClick={exportCsv} aria-label="Export CSV">
-                <Download size={16} aria-hidden="true" /> CSV
+              <Button variant="ghost" onClick={exportCsv} aria-label="Export CSV" className="max-sm:px-2.5">
+                <Download size={16} aria-hidden="true" /> <span className="max-sm:sr-only">CSV</span>
+              </Button>
+            )}
+            {reportReady && (
+              <Button variant="ghost" onClick={() => window.print()} aria-label="Print or save a PDF report" className="max-sm:px-2.5">
+                <Printer size={16} aria-hidden="true" /> <span className="max-sm:sr-only">Report</span>
               </Button>
             )}
           </div>
@@ -615,6 +625,8 @@ export default function Stack() {
         </div>
         <AppStoreButton campaign="webapp-stack" label="Get the app" />
       </Card>
+
+      {reportReady && <StackReport holdings={holdings} totals={totals} spot={spot} metals={metalsHeld} savedCopyAt={isGuest ? null : offlineSince} />}
 
       {editorOpen && (
         <HoldingEditor
