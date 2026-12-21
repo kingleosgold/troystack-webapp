@@ -288,7 +288,7 @@ export default function Troy() {
   // One receipt at a time. Another picked while the first is being checked
   // would be counted as a scan of its own.
   const scanning = useRef(false);
-  // The file picker behind the Scan a receipt chip in the empty chat.
+  // The composer's photo picker, which the Scan a receipt chip opens too.
   const scanInput = useRef<HTMLInputElement>(null);
   const autoAsked = useRef(false);
 
@@ -761,6 +761,7 @@ export default function Troy() {
   const [chipDay] = useState(() => new Date());
   const chips = useMemo(() => troyStarters({ hasStack, heldMetals, now: chipDay }), [hasStack, heldMetals, chipDay]);
   const visitorBlocked = !authLoading && !signedIn && !visitorStatus.isLoading && !visitorAvailable;
+  const composerDisabled = visitorBlocked || Boolean(limit) || loadingChat || chatFailed;
 
   const list = signedIn ? (
     <ConversationList
@@ -871,12 +872,9 @@ export default function Troy() {
                       </button>
                     ))}
                     {signedIn && (
-                      <>
-                        <button type="button" onClick={() => scanInput.current?.click()} className="rounded-xl border border-line bg-surface px-4 py-3 text-left text-[14px] text-fg hover:border-gold">
-                          Scan a receipt
-                        </button>
-                        <input ref={scanInput} type="file" accept="image/*" className="hidden" aria-hidden="true" tabIndex={-1} onChange={(e) => { const f = e.target.files?.[0]; if (f) void onPhoto(f); e.target.value = ''; }} />
-                      </>
+                      <button type="button" disabled={composerDisabled} onClick={() => scanInput.current?.click()} className="rounded-xl border border-line bg-surface px-4 py-3 text-left text-[14px] text-fg hover:border-gold disabled:opacity-40">
+                        Scan a receipt
+                      </button>
                     )}
                   </div>
                 )}
@@ -920,11 +918,12 @@ export default function Troy() {
               onSend={(t) => void send(t)}
               onStop={() => abortRef.current?.abort()}
               busy={busy}
-              disabled={visitorBlocked || Boolean(limit) || loadingChat || chatFailed}
+              disabled={composerDisabled}
               placeholder={visitorBlocked ? 'Sign in to ask Troy' : loadingChat ? 'Loading this chat' : chatFailed ? "This chat didn't load" : 'Ask Troy anything'}
               maxLength={signedIn ? 2000 : 500}
               onPhoto={signedIn ? (f) => void onPhoto(f) : undefined}
               onSpreadsheet={signedIn ? (f) => void onSpreadsheet(f) : undefined}
+              photoInputRef={scanInput}
             />
             <p className="mt-2 text-center text-[11px] text-fg-3">Troy is an AI. His answers are analysis, not financial advice.</p>
           </div>

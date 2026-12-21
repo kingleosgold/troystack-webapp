@@ -204,6 +204,11 @@ test.describe("Troy's starter questions", () => {
     await expect(group.getByRole('button', { name: 'Scan a receipt' })).toBeVisible();
     await expectNoLongDashes(page);
     await shot(page, 'troy-starters-stack');
+    // The chip opens the composer's own photo picker, so there's one scan input on the page.
+    await expect(page.locator('input[type=file][accept="image/*"]')).toHaveCount(1);
+    const chooser = page.waitForEvent('filechooser');
+    await group.getByRole('button', { name: 'Scan a receipt' }).click();
+    expect((await chooser).isMultiple()).toBe(false);
   });
 });
 

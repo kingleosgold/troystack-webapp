@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Camera, FileSpreadsheet, Pause, Play, Plus, Send, Square, Volume2 } from 'lucide-react';
 import type { TroyMessage } from '../services/troy';
 import { speak } from '../services/troy';
@@ -130,13 +130,16 @@ interface ComposerProps {
   onPhoto?: (file: File) => void;
   onSpreadsheet?: (file: File) => void;
   autoFocus?: boolean;
+  /** The photo picker's input, for a page that opens the same scan from a button of its own. */
+  photoInputRef?: RefObject<HTMLInputElement | null>;
 }
 
-export function Composer({ onSend, onStop, busy, disabled, placeholder = 'Ask Troy anything', maxLength = 2000, onPhoto, onSpreadsheet, autoFocus }: ComposerProps) {
+export function Composer({ onSend, onStop, busy, disabled, placeholder = 'Ask Troy anything', maxLength = 2000, onPhoto, onSpreadsheet, autoFocus, photoInputRef }: ComposerProps) {
   const [text, setText] = useState('');
   const [menu, setMenu] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
-  const photoRef = useRef<HTMLInputElement>(null);
+  const ownPhotoRef = useRef<HTMLInputElement>(null);
+  const photoRef = photoInputRef ?? ownPhotoRef;
   const sheetRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const hasAttach = Boolean(onPhoto || onSpreadsheet);
