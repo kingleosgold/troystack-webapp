@@ -178,12 +178,41 @@ test('signal hides one-liners that were cut off', async ({ page }) => {
   await expect(page.getByText(/^Gold shines as$/)).toHaveCount(0);
 });
 
+test.describe("Troy's starter questions", () => {
+  test('a guest gets three market questions that rotate by day, and no scan', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-21T17:00:00Z') });
+    await mockBackends(page);
+    await page.goto('/troy');
+    const group = page.getByRole('group', { name: 'Questions to start with' });
+    await expect(group.getByRole('button')).toHaveCount(3);
+    await expect(group.getByRole('button', { name: 'Scan a receipt' })).toHaveCount(0);
+    await expect(group.getByRole('button', { name: 'Metals this week' })).toHaveCount(0);
+    await expectNoLongDashes(page);
+    await shot(page, 'troy-starters-guest');
+  });
+
+  test("a signed-in stack gets How's my stack first, questions on its own metals and Scan a receipt", async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-21T17:00:00Z') });
+    await signIn(page);
+    await mockBackends(page, { holdings: SAMPLE_HOLDINGS });
+    await page.goto('/troy');
+    const group = page.getByRole('group', { name: 'Questions to start with' });
+    const asks = group.getByRole('button').filter({ hasNotText: /Today's brief|Scan a receipt/ });
+    await expect(asks.first()).toHaveText("How's my stack?");
+    await expect(asks).toHaveCount(3);
+    await expect(group.getByRole('button', { name: /My (platinum|palladium)/ })).toHaveCount(0);
+    await expect(group.getByRole('button', { name: 'Scan a receipt' })).toBeVisible();
+    await expectNoLongDashes(page);
+    await shot(page, 'troy-starters-stack');
+  });
+});
+
 test.describe('Troy for visitors', () => {
   test('answers three questions, then offers an account and the free week', async ({ page }) => {
     await mockBackends(page, { visitorQuota: { questionsUsed: 2, questionsLimit: 3, resetsAt: new Date(Date.now() + 6 * 3600_000).toISOString() } });
     await page.goto('/troy');
     await expect(page.getByText('1 of 3 free questions left today')).toBeVisible();
-    await page.getByRole('button', { name: 'What moved metals today?' }).click();
+    await page.getByRole('group', { name: 'Questions to start with' }).getByRole('button').first().click();
     await expect(page.getByRole('dialog', { name: 'Before you talk to Troy' })).toBeVisible();
     await page.getByRole('button', { name: 'I understand' }).click();
     await expect(page.getByText(/The move came after the Fed minutes/)).toBeVisible();
@@ -878,7 +907,7 @@ test("a saved chat can't be written to until it has loaded", async ({ page }) =>
   await expect(page.getByText('Loading this chat', { exact: true })).toBeVisible();
   const box = page.getByRole('textbox', { name: 'Message Troy' });
   await expect(box).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Gold/silver ratio', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Questions to start with' })).toHaveCount(0);
   api.releaseChatLoads();
   await expect(page.getByText('Saved answer for conv-0.')).toBeVisible();
   await expect(box).toBeEnabled();

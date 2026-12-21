@@ -51,7 +51,7 @@ for (const { path, name } of PAGES) {
 test("every new-tab link in Troy's consent sheet tells a screen reader", async ({ page }) => {
   await mockBackends(page);
   await page.goto('/troy');
-  await page.getByRole('button', { name: 'What moved metals today?' }).click();
+  await page.getByRole('group', { name: 'Questions to start with' }).getByRole('button').first().click();
   const consent = page.getByRole('dialog', { name: 'Before you talk to Troy' });
   await expect(consent).toBeVisible();
   await expect(consent.getByRole('link', { name: `Privacy Policy ${NOTE}`, exact: true })).toBeVisible();

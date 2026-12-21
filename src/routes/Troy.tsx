@@ -37,21 +37,8 @@ import { Composer, ConsentDialog, MessageBubble, TypingIndicator } from '../ui/T
 import { hasTroyConsent } from '../lib/consent';
 import { ImportSheet, type ImportRow } from '../ui/ImportSheet';
 import { Button, ErrorNote, Sheet } from '../ui/primitives';
-import type { HoldingFormData } from '../types/holding';
-
-const MARKET_CHIPS = [
-  { label: 'What moved metals today?', q: 'What moved gold and silver today?' },
-  { label: 'Gold/silver ratio', q: 'What is the gold to silver ratio telling us right now?' },
-  { label: 'Junk silver value', q: "What is pre-1965 junk silver worth at today's spot?" },
-  { label: 'COMEX vaults', q: "What's happening with COMEX silver inventories?" },
-];
-
-const STACK_CHIPS = [
-  { label: "How's my stack?", q: "How's my stack performing?" },
-  { label: 'Gold/silver ratio', q: 'Analyze my gold-to-silver ratio' },
-  { label: 'Purchasing power', q: 'What can my stack buy in real terms? Show me purchasing power.' },
-  { label: 'What moved today?', q: 'What moved gold and silver today?' },
-];
+import type { HoldingFormData, Metal } from '../types/holding';
+import { troyStarters } from '../lib/troyStarters';
 
 const VISITOR_KEY = 'troy_visitor_chat_v1';
 const FREE_HISTORY = 3;
@@ -301,6 +288,8 @@ export default function Troy() {
   // One receipt at a time. Another picked while the first is being checked
   // would be counted as a scan of its own.
   const scanning = useRef(false);
+  // The file picker behind the Scan a receipt chip in the empty chat.
+  const scanInput = useRef<HTMLInputElement>(null);
   const autoAsked = useRef(false);
 
   const signedIn = Boolean(user);
@@ -766,7 +755,11 @@ export default function Troy() {
   }, []);
 
   const isEmpty = messages.length === 0 && !busy && !loadingChat;
-  const chips = holdings.length > 0 && signedIn ? STACK_CHIPS : MARKET_CHIPS;
+  const hasStack = holdings.length > 0 && signedIn;
+  const heldMetals = useMemo(() => [...new Set(holdings.map((h) => h.metal))] as Metal[], [holdings]);
+  // The day is read once, so the chips don't change under someone at midnight.
+  const [chipDay] = useState(() => new Date());
+  const chips = useMemo(() => troyStarters({ hasStack, heldMetals, now: chipDay }), [hasStack, heldMetals, chipDay]);
   const visitorBlocked = !authLoading && !signedIn && !visitorStatus.isLoading && !visitorAvailable;
 
   const list = signedIn ? (
@@ -866,7 +859,7 @@ export default function Troy() {
                     <SignInCard href={signInHref} />
                   </div>
                 ) : (
-                  <div className="mt-6 grid w-full max-w-lg gap-2 sm:grid-cols-2">
+                  <div role="group" aria-label="Questions to start with" className="mt-6 grid w-full max-w-lg gap-2 sm:grid-cols-2">
                     {isGold && (
                       <button type="button" onClick={() => void todaysBrief()} className="rounded-xl border border-line bg-surface px-4 py-3 text-left text-[14px] text-fg hover:border-gold">
                         Today's brief
@@ -877,6 +870,14 @@ export default function Troy() {
                         {c.label}
                       </button>
                     ))}
+                    {signedIn && (
+                      <>
+                        <button type="button" onClick={() => scanInput.current?.click()} className="rounded-xl border border-line bg-surface px-4 py-3 text-left text-[14px] text-fg hover:border-gold">
+                          Scan a receipt
+                        </button>
+                        <input ref={scanInput} type="file" accept="image/*" className="hidden" aria-hidden="true" tabIndex={-1} onChange={(e) => { const f = e.target.files?.[0]; if (f) void onPhoto(f); e.target.value = ''; }} />
+                      </>
+                    )}
                   </div>
                 )}
               </div>
