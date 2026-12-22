@@ -28,6 +28,25 @@ describe('the price source line', () => {
     ).toBe("Friday's close, front-month futures via Yahoo Finance. Read Dec 11, 4:59 PM ET.");
   });
 
+  it("names the day a holiday weekend's close was read, Thursday before a Friday Christmas", () => {
+    expect(
+      priceSourceLine({ source: 'yahoo_finance (friday-close)', timestamp: '2026-12-26T15:00:00Z', quotedAt: '2026-12-24T21:30:00Z' }, new Date('2026-12-26T15:00:00Z')),
+    ).toBe("Thursday's close, front-month futures via Yahoo Finance. Read Dec 24, 4:30 PM ET.");
+  });
+
+  it('calls a close read on a weekend the last close', () => {
+    expect(
+      priceSourceLine({ source: 'yahoo_finance (friday-close)', timestamp: '2026-12-26T15:00:00Z', quotedAt: '2026-12-26T15:00:00Z' }, new Date('2026-12-26T16:00:00Z')),
+    ).toBe('Last close, front-month futures via Yahoo Finance. Read 10:00 AM ET.');
+  });
+
+  it("names the day by New York's calendar, not UTC's", () => {
+    // 8 PM ET Thursday is 1 AM Friday in UTC.
+    expect(
+      priceSourceLine({ source: 'yahoo_finance (friday-close)', timestamp: '2026-12-25T01:00:00Z', quotedAt: '2026-12-25T01:00:00Z' }, now),
+    ).toBe("Thursday's close, front-month futures via Yahoo Finance. Read Dec 24, 8:00 PM ET.");
+  });
+
   it('says when a held price was last read, not when the API last tried, and names no feed', () => {
     expect(
       priceSourceLine({ source: 'cached-fallback', timestamp: '2026-12-17T16:41:00Z', quotedAt: '2026-12-17T14:00:00Z' }, new Date('2026-12-17T16:45:00Z')),
