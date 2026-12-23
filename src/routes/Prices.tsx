@@ -3,6 +3,8 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import { useHistory, useSparklines, useSpotMap } from '../hooks/queries';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useWebGoldOffer } from '../hooks/useWebGoldOffer';
+import { useTrial } from '../contexts/TrialContext';
 import SEO from '../lib/seo.json';
 import { isMetal, METALS, METAL_LABEL, METAL_SYMBOL, METAL_VAR } from '../lib/metals';
 import { money, signedMoney, signedPercent } from '../lib/format';
@@ -13,7 +15,7 @@ import { cx } from '../lib/cx';
 import { PURITIES, WEIGHTS, perGram } from '../lib/purity';
 import { ChangeBadge, MarketStatus, PriceSource } from '../ui/Market';
 import { AppStoreButton } from '../ui/AppStore';
-import { Card, ErrorNote, Segmented, Skeleton } from '../ui/primitives';
+import { Button, Card, ErrorNote, LinkButton, Segmented, Skeleton } from '../ui/primitives';
 import type { ChartPoint } from '../ui/PriceChart';
 import { holdThroughClose } from '../lib/sparkline';
 
@@ -36,6 +38,46 @@ const ABOUT: Record<Metal, string> = {
   platinum: 'Spot is the price for one troy ounce of platinum for immediate delivery. Most platinum goes into catalytic converters and industry, so it moves with car sales and mining supply out of South Africa as much as with gold.',
   palladium: 'Spot is the price for one troy ounce of palladium for immediate delivery. Most of it goes into catalysts for gasoline cars, and most of the supply comes from Russia and South Africa, so the price can swing hard on news from either.',
 };
+
+/**
+ * The Gold card on a price page. Most visits here come from a search for the
+ * price, so this is where a visitor first hears what Gold adds. Only the web
+ * free week shows here. An iPhone already has the alerts card's App Store
+ * button below, and Android without the free week gets nothing, so this card
+ * never doubles an App Store door. It holds its place while the plan loads.
+ */
+function PricesGoldCard({ label }: { label: string }) {
+  const { openTrial } = useTrial();
+  const { webGold, pending } = useWebGoldOffer();
+  if (pending) {
+    return (
+      <div aria-hidden="true" data-testid="prices-gold-pending">
+        <Card className="mt-4 p-5">
+          <Skeleton className="h-5 w-1/2" />
+          <Skeleton className="mt-2.5 h-4 w-full" />
+          <Skeleton className="mt-4 h-8 w-56" />
+        </Card>
+      </div>
+    );
+  }
+  if (!webGold) return null;
+  return (
+    <Card className="mt-4 p-5">
+      <h2 className="text-[15px] font-semibold text-fg">See what your stack is worth at today's {label.toLowerCase()} price</h2>
+      <p className="mt-1 text-[14px] text-fg-2">
+        Add your coins and bars once and TroyStack values them live, free. Gold adds a brief Troy writes around your stack each morning and 30 questions a day with him. The first week is free if you're new to Gold.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => openTrial({ reason: 'Gold adds a morning brief from Troy written around your stack.', campaign: 'webapp-prices' })}>
+          Try Gold free for a week
+        </Button>
+        <LinkButton to="/stack?add=1" variant="secondary" size="sm">
+          Start your stack
+        </LinkButton>
+      </div>
+    </Card>
+  );
+}
 
 function useChartData(metal: Metal, range: Range) {
   const sparks = useSparklines();
@@ -222,6 +264,8 @@ export default function Prices() {
           <p className="mt-3 text-[12px] text-fg-3">These are melt values at spot. Jewelry buyers and pawn shops pay less than melt, and coins and bars sell for more.</p>
         </Card>
       )}
+
+      <PricesGoldCard label={label} />
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <Card className="p-5">
