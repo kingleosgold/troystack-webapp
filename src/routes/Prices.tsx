@@ -282,7 +282,7 @@ export default function Prices() {
               {android ? (
                 <>
                   <h2 className="text-[15px] font-semibold text-fg">Price alerts are iPhone only for now</h2>
-                  <p className="mt-1 text-[14px] text-fg-2">In TroyStack's iPhone app you set a price above or below spot and the phone buzzes when {label.toLowerCase()} crosses it. The Android app isn't out yet.</p>
+                  <p className="mt-1 text-[14px] text-fg-2">In TroyStack's iPhone app you set a price above or below spot and the phone buzzes when {label.toLowerCase()} crosses it. Alerts are free.</p>
                 </>
               ) : (
                 <>

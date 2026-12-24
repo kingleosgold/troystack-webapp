@@ -70,6 +70,7 @@ test("an iPhone gets no Gold card, so the alerts card's App Store button isn't d
   await expect(page.getByRole('heading', { name: /Get a push when gold hits your number/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: HEADING })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Try Gold free for a week' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Set an alert in the app/ })).toHaveAttribute('href', /ct=webapp-alerts/);
 });
 
 test.describe('on an Android phone', () => {
@@ -98,7 +99,7 @@ test.describe('on an Android phone', () => {
 });
 
 test('a computer keeps the App Store button on the alerts card', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'the iPhone run checks its own card above');
+  test.skip(testInfo.project.name !== 'desktop', 'the iPhone test above checks its own button');
   await mockBackends(page);
   await page.goto('/prices/gold');
   await expect(page.getByRole('heading', { name: /Get a push when gold hits your number/ })).toBeVisible();
