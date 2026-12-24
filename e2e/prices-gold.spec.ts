@@ -87,4 +87,20 @@ test.describe('on an Android phone', () => {
     await page.goto('/prices/gold');
     await expect(card(page).getByRole('button', { name: 'Try Gold free for a week' })).toBeVisible();
   });
+
+  test("the alerts card says alerts are iPhone only and shows no App Store button, which can't open there", async ({ page }) => {
+    await mockBackends(page);
+    await page.goto('/prices/silver');
+    await expect(page.getByRole('heading', { name: 'Price alerts are iPhone only for now' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Get a push when silver hits your number/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Set an alert in the app/ })).toHaveCount(0);
+  });
+});
+
+test('a computer keeps the App Store button on the alerts card', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'the iPhone run checks its own card above');
+  await mockBackends(page);
+  await page.goto('/prices/gold');
+  await expect(page.getByRole('heading', { name: /Get a push when gold hits your number/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Set an alert in the app/ })).toHaveAttribute('href', /ct=webapp-alerts/);
 });
