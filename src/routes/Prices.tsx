@@ -15,6 +15,7 @@ import { cx } from '../lib/cx';
 import { PURITIES, WEIGHTS, perGram } from '../lib/purity';
 import { ChangeBadge, MarketStatus, PriceSource } from '../ui/Market';
 import { AppStoreButton } from '../ui/AppStore';
+import { isAndroid } from '../lib/appStore';
 import { Button, Card, ErrorNote, LinkButton, Segmented, Skeleton } from '../ui/primitives';
 import type { ChartPoint } from '../ui/PriceChart';
 import { holdThroughClose } from '../lib/sparkline';
@@ -55,6 +56,8 @@ function PricesGoldCard({ label }: { label: string }) {
         <Card className="mt-4 p-5">
           <Skeleton className="h-5 w-1/2" />
           <Skeleton className="mt-2.5 h-4 w-full" />
+          <Skeleton className="mt-1.5 h-4 w-full" />
+          <Skeleton className="mt-1.5 h-4 w-2/3" />
           <Skeleton className="mt-4 h-8 w-56" />
         </Card>
       </div>
@@ -105,6 +108,8 @@ export default function Prices() {
   const metal: Metal = isMetal(params.metal) ? params.metal : 'gold';
   const [range, setRange] = useState<Range>('1M');
   const spot = useSpotMap();
+  // The App Store can't open on Android, so its alerts card has no button there.
+  const android = isAndroid();
   const chart = useChartData(metal, range);
 
   const label = METAL_LABEL[metal];
@@ -274,11 +279,20 @@ export default function Prices() {
               <Bell size={16} aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-[15px] font-semibold text-fg">Get a push when {label.toLowerCase()} hits your number</h2>
-              <p className="mt-1 text-[14px] text-fg-2">Price alerts live in the iPhone app. Set a price above or below spot and your phone buzzes when it crosses. Alerts are free.</p>
-              <div className="mt-3">
-                <AppStoreButton campaign="webapp-alerts" size="sm" label="Set an alert in the app" />
-              </div>
+              {android ? (
+                <>
+                  <h2 className="text-[15px] font-semibold text-fg">Price alerts are iPhone only for now</h2>
+                  <p className="mt-1 text-[14px] text-fg-2">In TroyStack's iPhone app you set a price above or below spot and the phone buzzes when {label.toLowerCase()} crosses it. Alerts are free.</p>
+                </>
+              ) : (
+                <>
+                  <h2 className="text-[15px] font-semibold text-fg">Get a push when {label.toLowerCase()} hits your number</h2>
+                  <p className="mt-1 text-[14px] text-fg-2">Price alerts live in the iPhone app. Set a price above or below spot and your phone buzzes when it crosses. Alerts are free.</p>
+                  <div className="mt-3">
+                    <AppStoreButton campaign="webapp-alerts" size="sm" label="Set an alert in the app" />
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </Card>
