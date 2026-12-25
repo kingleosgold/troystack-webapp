@@ -20,7 +20,7 @@ export default function Terms() {
       <p className="mt-2">You must be at least 13 (or the age of digital consent in your jurisdiction, whichever is higher). You're responsible for account security.</p>
 
       <h2 id="subscriptions-and-billing" className="mt-10 text-[20px] font-semibold text-fg">4. Subscriptions and billing</h2>
-      <p className="mt-2">Consumer tiers (available via the iOS App Store, Google Play on Android, and the web):</p>
+      <p className="mt-2">Consumer tiers (available via the iOS App Store and the web, and via Google Play once the Android app sells them):</p>
       <ul className="mt-2 list-disc space-y-1 pl-5">
         <li><strong className="text-fg">TroyStack Gold, Monthly:</strong> $4.99/month</li>
         <li><strong className="text-fg">TroyStack Gold, Yearly:</strong> $39.99/year</li>

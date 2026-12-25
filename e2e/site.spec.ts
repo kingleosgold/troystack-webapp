@@ -1493,6 +1493,15 @@ test('a failed Signal item opened in the app drops a noindex the first page came
   await expect(robots).toHaveCount(0);
 });
 
+// The policies say where each app really is: Android is in testing and sells no plan yet.
+test('privacy and terms describe Android as it is today', async ({ page }) => {
+  await page.goto('/privacy');
+  await expect(page.getByText('as an Android app in testing on Google Play')).toBeVisible();
+  await page.goto('/terms');
+  await expect(page.getByText('via Google Play once the Android app sells them')).toBeVisible();
+  await expect(page.getByText('Google Play on Android, and the web')).toHaveCount(0);
+});
+
 // Links from the old troystack.com, like /privacy#third-party-services, land on their section.
 test('the privacy policy keeps the old section anchors', async ({ page }) => {
   await page.goto('/privacy#third-party-services');

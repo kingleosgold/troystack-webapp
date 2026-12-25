@@ -10,7 +10,7 @@ export default function Privacy() {
       <h1 className="text-[32px] sm:text-[40px] font-semibold tracking-tight text-fg">Privacy Policy</h1>
       <p className="mt-2 text-[13px] text-fg-3"><strong className="text-fg">Effective: October 16, 2026</strong></p>
       <p className="mt-6">
-        TroyStack is a precious metals portfolio tracking service operated by Mancini Tech Solutions LLC, available as an app for iPhone and Android and on the web at troystack.com. This policy covers all three. We track what you tell us about your holdings, we use AI to help you understand markets and process receipts, and we use third-party services to deliver that experience. This document tells you what data we collect, who we share it with, and what your rights are. We've tried to write it in plain English.
+        TroyStack is a precious metals portfolio tracking service operated by Mancini Tech Solutions LLC, available as an app for iPhone, as an Android app in testing on Google Play, and on the web at troystack.com. This policy covers all three. We track what you tell us about your holdings, we use AI to help you understand markets and process receipts, and we use third-party services to deliver that experience. This document tells you what data we collect, who we share it with, and what your rights are. We've tried to write it in plain English.
       </p>
 
       <h2 id="information-we-collect" className="mt-10 text-[20px] font-semibold text-fg">1. Information we collect</h2>
